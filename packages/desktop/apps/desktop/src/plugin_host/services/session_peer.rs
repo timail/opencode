@@ -65,6 +65,12 @@ pub(crate) fn live_server(app: &App, key: &ServerKey) -> Option<opencode_kit::cl
     if key.is_sidecar() {
         return crate::servers::runtime::own_server();
     }
+    if !crate::servers::runtime::signed_out(&ServerKey::sidecar())
+        && let Some(own) = crate::servers::runtime::own_server()
+        && own.base.trim_end_matches('/') == key.as_str().trim_end_matches('/')
+    {
+        return Some(own);
+    }
     let listed = crate::servers::runtime::listed();
     listed
         .iter()
